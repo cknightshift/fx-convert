@@ -58,7 +58,6 @@ body{
   display:flex;flex-direction:column;
   overflow-x:hidden;
 }
-.grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;opacity:.055}
 header{
   display:flex;align-items:center;gap:18px;
   padding:13px clamp(16px,4vw,44px) 10px;
@@ -309,13 +308,6 @@ footer{
 </style>
 </head>
 <body>
-<svg class="grain" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <filter id="grainF">
-    <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch"/>
-    <feColorMatrix type="saturate" values="0"/>
-  </filter>
-  <rect width="100%" height="100%" filter="url(#grainF)"/>
-</svg>
 <header>
   <svg class="logo" width="58" height="58" viewBox="0 0 64 64" aria-hidden="true">
     <defs>
@@ -419,7 +411,7 @@ footer{
   </svg>
   <p class="priv"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" style="color:var(--rose-light);text-decoration:none">Rates By Exchange Rate API</a></p>
   <p class="maint">Estimates only — use at your own risk</p>
-  <p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span style="font-size:15.5px;color:var(--rose-light)">cknightshift</span><span class="ver">v10.57</span></p>
+  <p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span style="font-size:15.5px;color:var(--rose-light)">cknightshift</span><span class="ver">v10.58</span></p>
   <p class="priv"><a href="https://github.com/cknightshift/fx-convert/blob/main/README.md" target="_blank" rel="noopener noreferrer">Catnip, Disclaimer &amp; Privacy Policy</a></p>
 </footer>
 <script>
@@ -597,14 +589,24 @@ function fmtPlain(v){
   if (!s.includes('e')) return s;
   return (Math.abs(r) >= 1) ? String(BigInt(r)) : r.toFixed(10);
 }
+let moneyFmt = null;
+try {
+  moneyFmt = {
+    d2: new Intl.NumberFormat('en-NZ', {maximumFractionDigits: 2}),
+    d4: new Intl.NumberFormat('en-NZ', {maximumFractionDigits: 4}),
+    d6: new Intl.NumberFormat('en-NZ', {maximumFractionDigits: 6}),
+    sig: new Intl.NumberFormat('en-NZ', {maximumSignificantDigits: 3})
+  };
+} catch(e){}
+
 function fmtMoney(v){
   if (!isFinite(v)) return '';
-  if (v === 0) return v.toLocaleString('en-NZ', {maximumFractionDigits: 2});
-  const abs = Math.abs(v);
-  const digs = (abs >= 1) ? 2 : (abs >= 0.01 ? 4 : 6);
-  let s = v.toLocaleString('en-NZ', {maximumFractionDigits: digs});
+  if (!moneyFmt) return v.toLocaleString('en-NZ', {maximumFractionDigits: 2});
+  if (v === 0) return moneyFmt.d2.format(v);
+  const fmt = (Math.abs(v) >= 1) ? moneyFmt.d2 : (Math.abs(v) >= 0.01 ? moneyFmt.d4 : moneyFmt.d6);
+  let s = fmt.format(v);
   if (parseFloat(s.replace(/[^0-9.\-]/g, '')) === 0){
-    s = v.toLocaleString('en-NZ', {maximumSignificantDigits: 3});
+    s = moneyFmt.sig.format(v);
   }
   return s;
 }
@@ -989,10 +991,17 @@ function armStage(){
 }
 
 let resizeTimer = null;
+let resizeFrame = false;
 window.addEventListener('resize', () => {
   stage.classList.remove('armed');
-  measure();
-  layout();
+  if (!resizeFrame){
+    resizeFrame = true;
+    requestAnimationFrame(() => {
+      resizeFrame = false;
+      measure();
+      layout();
+    });
+  }
   if (resizeTimer) clearTimeout(resizeTimer);
   resizeTimer = setTimeout(armStage, 120);
 });
@@ -1096,8 +1105,9 @@ function buildCcyControl(card, which){
       (which === 'from' ? ', from currency' : ', to currency'));
   };
 
+  let optList = [];
   function optNodes(){
-    return menu.querySelectorAll('.ccy-opt');
+    return optList;
   }
 
   function markSelected(){
@@ -1139,6 +1149,7 @@ function buildCcyControl(card, which){
       opt.textContent = item.code + ' \u2014 ' + (CURRENCY_NAMES[item.code] || item.code);
       menu.appendChild(opt);
     });
+    optList = Array.prototype.slice.call(menu.querySelectorAll('.ccy-opt'));
   }
 
   function place(){
@@ -1209,8 +1220,7 @@ function buildCcyControl(card, which){
     if (!ctl.open) return;
     const node = e.target.closest('.ccy-opt');
     if (!node) return;
-    const nodes = Array.prototype.slice.call(optNodes());
-    const j = nodes.indexOf(node);
+    const j = optNodes().indexOf(node);
     if (j >= 0 && j !== ctl.active) setActive(j);
   });
 
