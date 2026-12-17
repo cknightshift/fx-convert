@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M12 24L10 6L26 14Z' fill='%232bb89c'/><path d='M52 24L54 6L38 14Z' fill='%232bb89c'/><path d='M14.5 19.5L13.5 10L22.5 15Z' fill='%23b04e90'/><path d='M49.5 19.5L50.5 10L41.5 15Z' fill='%23b04e90'/><ellipse cx='32' cy='37' rx='22' ry='19' fill='%2335c9ad'/><path d='M7.5 26.5L12.5 24L51.5 24L56.5 26.5L56.5 32.5L50.5 35.5L13.5 35.5L7.5 32.5Z' fill='%23eb98c9' stroke='%23b04e90' stroke-width='2.4' stroke-linejoin='round'/><path d='M32 41.5L29.2 39L34.8 39Z' fill='%23b04e90'/><path d='M21.5 45Q32 57 42.5 45Z' fill='%230a1a16'/><path d='M23 45.7Q32 48.6 41 45.7L40.6 47.4Q32 50.3 23.4 47.4Z' fill='%23ffffff'/></svg>">
 <meta name="description" content="A fussy and fuss-free currency converter. Four ready-made NZD pairs, plus a custom tile to pick from 22 currencies. Be a cool, clever kitty — use FX Convert meow!">
-<meta name="theme-color" content="#081410">
+<meta name="theme-color" content="#0b0f12">
 <link rel="canonical" href="https://convert.fussycat.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://convert.fussycat.app/">
@@ -26,16 +26,16 @@
 <style>
 :root{
   color-scheme:dark;
-  --bg:#081410;
-  --bg-deep:#060f0c;
+  --bg:#0b0f12;
+  --panel:#121a1f;
+  --panel2:#0e1519;
+  --edge:#1e2d34;
   --teal:#3ee6c8;
   --plum:#b04e90;
   --rose-light:#c9659f;
   --ink:#eaf6f2;
   --mut:#7fa89e;
   --dim:#4f756c;
-  --card:#0c201a;
-  --card-edge:#1c3a32;
   --live:#43d98a;
   --warn:#f8c64b;
   --bad:#ff5f66;
@@ -44,16 +44,13 @@
   --bad-glow:rgba(255,95,102,.7);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-::selection{background:#3ee6c8;color:#081410}
+::selection{background:#3ee6c8;color:#0b0f12}
 .btn,.nav,.swap,.calc-btn,.calc-pop button,.ccy,.ccy-opt,.brand-link{touch-action:manipulation}
 html,body{min-height:100%}
 body{
   font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   color:var(--ink);
-  background:
-    radial-gradient(1100px 620px at 18% -12%, rgba(62,230,200,.10), transparent 60%),
-    radial-gradient(900px 520px at 88% 112%, rgba(176,78,144,.07), transparent 60%),
-    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 55%, var(--bg) 100%);
+  background:radial-gradient(1200px 500px at 50% -80px,#12303a 0%,var(--bg) 60%) var(--bg);
   min-height:100vh;
   display:flex;flex-direction:column;
   overflow-x:hidden;
@@ -128,10 +125,8 @@ header .logo{flex:0 0 auto;display:block}
   position:absolute;top:50%;left:0;
   width:min(340px,84vw);
   transform:translate(-200px,-50%);
-  background:
-    linear-gradient(175deg, rgba(62,230,200,.05), transparent 40%),
-    var(--card);
-  border:1px solid var(--card-edge);
+  background:var(--panel);
+  border:1px solid var(--edge);
   border-radius:16px;
   padding:24px 24px 26px;
   box-shadow:0 18px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(62,230,200,.08);
@@ -149,19 +144,19 @@ header .logo{flex:0 0 auto;display:block}
 .pair.to .code{color:var(--plum)}
 .swap{
   display:block;margin:10px auto;
-  appearance:none;background:none;border:1px solid var(--card-edge);
+  appearance:none;background:none;border:1px solid var(--edge);
   border-radius:50%;width:44px;height:44px;
   color:var(--teal);font-size:20px;line-height:1;cursor:pointer;
   transition:color .15s ease,border-color .15s ease;
 }
 .swap:hover{color:var(--plum);border-color:var(--plum)}
-.io{margin-top:18px;border-top:1px solid var(--card-edge);padding-top:16px}
+.io{margin-top:18px;border-top:1px solid var(--edge);padding-top:16px}
 .lbl{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
 .inrow{display:flex;gap:8px}
 .amt{
   flex:1;min-width:0;
-  background:rgba(6,15,12,.75);
-  border:1px solid var(--card-edge);border-radius:9px;
+  background:rgba(14,21,25,.75);
+  border:1px solid var(--edge);border-radius:9px;
   color:var(--teal);font:inherit;font-size:20px;
   padding:10px 14px;outline:none;
   transition:border-color .15s ease;
@@ -188,7 +183,7 @@ header .logo{flex:0 0 auto;display:block}
 .ccy-menu{
   position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
   z-index:45;min-width:200px;max-width:78vw;max-height:264px;overflow-y:auto;
-  background:#0e2620;border:1px solid var(--card-edge);border-radius:12px;
+  background:var(--panel2);border:1px solid var(--edge);border-radius:12px;
   padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.55);
 }
 .ccy-menu.up{top:auto;bottom:calc(100% + 6px)}
@@ -201,12 +196,12 @@ header .logo{flex:0 0 auto;display:block}
 .ccy-opt.on{background:rgba(62,230,200,.2);color:var(--teal);font-weight:600}
 .ccy-opt.active{outline:1px solid var(--teal);outline-offset:-1px;background:rgba(62,230,200,.1)}
 .ccy-sep{
-  margin-top:3px;padding:7px 12px 3px;border-top:1px solid var(--card-edge);
+  margin-top:3px;padding:7px 12px 3px;border-top:1px solid var(--edge);
   font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
 }
 .calc-btn{
   appearance:none;flex:0 0 auto;width:46px;
-  background:rgba(6,15,12,.6);border:1px solid var(--card-edge);border-radius:9px;
+  background:rgba(14,21,25,.6);border:1px solid var(--edge);border-radius:9px;
   color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:center;
   transition:color .15s ease,border-color .15s ease;
 }
@@ -224,13 +219,13 @@ header .logo{flex:0 0 auto;display:block}
 .calc-pop{
   position:absolute;right:0;top:6px;z-index:40;
   display:grid;grid-template-columns:repeat(3,48px);gap:5px;
-  background:#0e2620;border:1px solid var(--card-edge);border-radius:12px;
+  background:var(--panel2);border:1px solid var(--edge);border-radius:12px;
   padding:7px;box-shadow:0 16px 40px rgba(0,0,0,.55);
 }
 .calc-pop[hidden]{display:none}
 .calc-pop button{
   appearance:none;font:inherit;font-size:18px;
-  background:rgba(62,230,200,.07);border:1px solid var(--card-edge);border-radius:8px;
+  background:rgba(62,230,200,.07);border:1px solid var(--edge);border-radius:8px;
   color:var(--ink);height:40px;cursor:pointer;
   transition:background-color .15s ease;
 }
@@ -240,7 +235,7 @@ header .logo{flex:0 0 auto;display:block}
 .nav{
   position:absolute;top:50%;transform:translateY(-50%);z-index:30;
   appearance:none;width:46px;height:46px;border-radius:50%;
-  background:rgba(12,32,25,.85);border:1px solid var(--card-edge);
+  background:rgba(18,26,31,.85);border:1px solid var(--edge);
   color:var(--teal);cursor:pointer;display:flex;align-items:center;justify-content:center;
   transition:color .15s ease,border-color .15s ease;
 }
@@ -250,7 +245,7 @@ header .logo{flex:0 0 auto;display:block}
 @media (max-width:560px){.nav{width:38px;height:38px}.nav.prev{left:2px}.nav.next{right:2px}}
 footer{
   text-align:center;padding:13px 16px 30px;
-  border-top:1px solid rgba(28,58,50,.6);
+  border-top:1px solid rgba(30,45,52,.6);
   margin-top:7px;
 }
 .gem{display:block;margin:0 auto 10px}
@@ -411,7 +406,7 @@ footer{
   </svg>
   <p class="priv"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" style="color:var(--rose-light);text-decoration:none">Rates By Exchange Rate API</a></p>
   <p class="maint">Estimates only — use at your own risk</p>
-  <p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span style="font-size:15.5px;color:var(--rose-light)">cknightshift</span><span class="ver">v10.58</span></p>
+  <p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span style="font-size:15.5px;color:var(--rose-light)">cknightshift</span><span class="ver">v10.59</span></p>
   <p class="priv"><a href="https://github.com/cknightshift/fx-convert/blob/main/README.md" target="_blank" rel="noopener noreferrer">Catnip, Disclaimer &amp; Privacy Policy</a></p>
 </footer>
 <script>
