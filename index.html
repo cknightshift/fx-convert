@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>FX Convert ⇄ Currency</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://open.er-api.com https://api.frankfurter.dev; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -130,7 +130,6 @@ header .logo{flex:0 0 auto;display:block}
   border-radius:16px;
   padding:24px 24px 26px;
   box-shadow:0 18px 50px rgba(0,0,0,.5), inset 0 1px 0 rgba(62,230,200,.08);
-  will-change:transform;
   transition:none;
 }
 .stage.armed .card{transition:transform .34s cubic-bezier(.25,.8,.25,1),opacity .34s ease}
@@ -164,22 +163,20 @@ header .logo{flex:0 0 auto;display:block}
 .amt:focus{border-color:var(--teal)}
 .amt::placeholder{color:#3a5c53}
 .pair .ccy{
+  appearance:none;
   font-family:inherit;font-size:24px;font-weight:700;letter-spacing:.06em;
   color:var(--teal);background:none;border:none;padding:0 22px 0 0;
   cursor:pointer;max-width:100%;
-}
-.pair.to .ccy{color:var(--plum)}
-.ccy:focus{outline:1px solid var(--teal);outline-offset:2px}
-.pair .ccy{
-  appearance:none;
   background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1.5 1.5L6 6.5L10.5 1.5' fill='none' stroke='%233ee6c8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
   background-repeat:no-repeat;
   background-position:right 2px center;
   background-size:14px 9px;
 }
 .pair.to .ccy{
+  color:var(--plum);
   background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1.5 1.5L6 6.5L10.5 1.5' fill='none' stroke='%23b04e90' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
 }
+.ccy:focus{outline:1px solid var(--teal);outline-offset:2px}
 .ccy-menu{
   position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
   z-index:45;min-width:200px;max-width:78vw;max-height:264px;overflow-y:auto;
@@ -256,12 +253,11 @@ footer{
 .maint{
   margin-top:4px;font-size:15.5px;color:var(--mut);letter-spacing:.01em;
 }
-.priv a{text-decoration:none}
+.priv a{text-decoration:none;color:var(--mut)}
 .priv a:hover{color:var(--teal)}
 .priv{
   margin-top:6px;font-size:13px;color:var(--mut);letter-spacing:.01em;
 }
-.priv a{color:var(--mut)}
 .dot{
   width:9px;height:9px;border-radius:50%;display:inline-block;
   background:#57756c;vertical-align:middle;flex:0 0 auto;
@@ -406,7 +402,7 @@ footer{
   </svg>
   <p class="priv"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" style="color:var(--rose-light);text-decoration:none">Rates By Exchange Rate API</a></p>
   <p class="maint">Estimates only — use at your own risk</p>
-  <p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span style="font-size:15.5px;color:var(--rose-light)">cknightshift</span><span class="ver">v10.59</span></p>
+  <p class="sig">Made with Proton's Clever Cat (Lumo AI) by <span style="font-size:15.5px;color:var(--rose-light)">cknightshift</span><span class="ver">v10.61</span></p>
   <p class="priv"><a href="https://github.com/cknightshift/fx-convert/blob/main/README.md" target="_blank" rel="noopener noreferrer">Catnip, Disclaimer &amp; Privacy Policy</a></p>
 </footer>
 <script>
@@ -425,13 +421,9 @@ const SETTLE_MS = 1200;
 const BOUND_LO = 0.00001, BOUND_HI = 100000;
 const PRIMARY_URL  = 'https://open.er-api.com/v6/latest/USD';
 const FALLBACK_BASE = 'EUR';
-function getFallbackUrl(fromCcy, toCcy){
-  const wanted = new Set([NZD].concat(PAIRS.map(p => p[0])));
-  if (fromCcy) wanted.add(fromCcy);
-  if (toCcy) wanted.add(toCcy);
-  wanted.delete(FALLBACK_BASE);
+function getFallbackUrl(){
   return 'https://api.frankfurter.dev/v2/rates?base=' + FALLBACK_BASE +
-    '&quotes=' + Array.from(wanted).join(',');
+    '&quotes=' + CUSTOM_CURRENCIES.filter(c => c !== FALLBACK_BASE).join(',');
 }
 const PRIMARY_MS = 12000, FALLBACK_MS = 8000;
 const CACHE_KEY = 'fx-convert-rates';
@@ -476,7 +468,7 @@ function loadCache(){
     const o = JSON.parse(window.localStorage.getItem(CACHE_KEY) || 'null');
     if (!o || typeof o.base !== 'string') return null;
     if (!o.rates || typeof o.rates !== 'object') return null;
-    if (typeof o.freshUntil !== 'number') return null;
+    if (typeof o.freshUntil !== 'number' || !isFinite(o.freshUntil)) return null;
     const now = Date.now();
     if (now > o.freshUntil + STALE_MAX_MS) return null;
     if (typeof o.eol === 'number' && o.eol > 0 && now / 1000 > o.eol) return null;
@@ -867,12 +859,21 @@ function togglePop(card){
   card.popSlot.appendChild(pop);
   pop.hidden = false;
   card.amt.focus();
+  requestAnimationFrame(revealPop);
 }
 
 function closePop(){
   pop.hidden = true;
   openCard = null;
 }
+function revealPop(){
+  if (!COARSE || pop.hidden || !openCard) return;
+  const v = window.visualViewport;
+  const bottom = v ? v.offsetTop + v.height : window.innerHeight;
+  const over = pop.getBoundingClientRect().bottom + 8 - bottom;
+  if (over > 0) window.scrollBy(0, over);
+}
+if (window.visualViewport && window.visualViewport.addEventListener) window.visualViewport.addEventListener('resize', revealPop);
 
 function onPopKey(k, detail){
   const card = openCard;
@@ -1308,11 +1309,7 @@ function refreshRates(force){
     })
     .catch(err => {
       console.warn('[FX Convert] Primary source (open.er-api.com) failed: ' + err.message);
-      const customNow = cards.find(c => c.custom);
-      const dynFallbackUrl = getFallbackUrl(
-        customNow ? customNow.fromCcy : null,
-        customNow ? customNow.toCcy : null);
-      return fetchJSON(dynFallbackUrl, FALLBACK_MS).then(j2 => {
+      return fetchJSON(getFallbackUrl(), FALLBACK_MS).then(j2 => {
         if (!looksLikeFrankV2(j2)) throw new Error('fallback response malformed');
         const rowsBase = j2[0].base;
         if (rowsBase !== FALLBACK_BASE || j2.some(r => r.base !== rowsBase)){
